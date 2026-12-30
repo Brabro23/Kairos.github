@@ -118,9 +118,13 @@
             cursor: pointer;
             margin-top: 50px;
         }
-        
-        .home-link:hover {
-            transform: scale(1.05);
+
+        /* Blocca KAIROS su desktop finché non arrivi al retro della copertina finale */
+        @media (min-width: 751px) {
+            #p6:not(.flipped) .home-link {
+                visibility: hidden;
+                pointer-events: none;
+            }
         }
         
         h1 { font-size: 2.2rem; margin-bottom: 20px; line-height: 1.1; font-family: 'Helvetica Neue', Arial, sans-serif;}
