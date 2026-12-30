@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lettura - Kairos</title>
+    <title>Banconote europee - Kairos</title>
     <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400;1,700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
     
     <style>
@@ -126,7 +126,6 @@
         
         h1 { font-size: 2.2rem; margin-bottom: 20px; line-height: 1.1; font-family: 'Helvetica Neue', Arial, sans-serif;}
         
-        /* Font calcolato matematicamente: riempie le pagine senza sforare o tagliare */
         p { 
             font-family: 'Lora', Georgia, serif;
             font-size: 1.02rem; 
@@ -156,7 +155,7 @@
             margin: 16px 0;
             font-style: italic;
             color: #444;
-            font-size: 0.98rem;
+            font-size: 0.96rem;
         }
         
         .click-right, .click-left { 
@@ -168,18 +167,17 @@
             z-index: 100; 
         }
         
-        /* Livelli Z-Index per gli 11 Fogli = 20 Pagine + Copertine (NIENTE SPAZI VUOTI) */
-        #p1 { z-index: 11; }
-        #p2 { z-index: 10; }
-        #p3 { z-index: 9; }
-        #p4 { z-index: 8; }
-        #p5 { z-index: 7; }
-        #p6 { z-index: 6; }
-        #p7 { z-index: 5; }
-        #p8 { z-index: 4; }
-        #p9 { z-index: 3; }
-        #p10 { z-index: 2; }
-        #p11 { z-index: 1; }
+        /* Livelli Z-Index per i 10 Fogli = 18 Pagine + Copertine */
+        #p1 { z-index: 10; }
+        #p2 { z-index: 9; }
+        #p3 { z-index: 8; }
+        #p4 { z-index: 7; }
+        #p5 { z-index: 6; }
+        #p6 { z-index: 5; }
+        #p7 { z-index: 4; }
+        #p8 { z-index: 3; }
+        #p9 { z-index: 2; }
+        #p10 { z-index: 1; }
 
         .mobile-nav { display: none; }
 
@@ -205,7 +203,6 @@
                 transition: none; 
             }
             
-            /* overflow-y abilitato e padding aumentato per garantire che nulla sia nascosto */
             .front, .back { 
                 width: 100vw; 
                 height: 100dvh; 
@@ -264,7 +261,7 @@
 
     <div class="book" id="book-container">
         
-                <!-- FOGLIO 1 -->
+        <!-- FOGLIO 1 -->
         <div class="paper" id="p1">
             <div class="front cover-front">
                 <h1>BANCONOTE<br>EUROPEE</h1>
@@ -429,9 +426,7 @@
             <div class="back cover-back">
                 <p class="quote-block" style="color: #fdfbf7; border-left-color: #fdfbf7; margin: 0 30px; text-align: left; text-shadow: 1px 1px 4px rgba(0,0,0,0.8);">Similmente io vorrei, per un poco di tempo, essere convertito in uccello, per provare quella contentezza e letizia della loro vita.<br><br>— Giacomo Leopardi</p>
                 <div class="click-left" onclick="goPrev()"></div>
-            </div>
-        </div>
-                <!-- LINK KAIROS CLICCABILE SU MOBILE -->
+                <!-- LINK KAIROS CLICCABILE SU MOBILE E DESKTOP -->
                 <a href="index.html" onclick="window.location.href='index.html'; return false;" class="home-link">KAIROS</a>
             </div>
         </div>
@@ -440,7 +435,7 @@
 
     <script>
         let desktopLocation = 1;
-        let maxDesktopLocation = 12; // Per 11 fogli strutturali
+        let maxDesktopLocation = 11; // Per 10 fogli strutturali
         const book = document.getElementById("book-container");
         const p1 = document.getElementById("p1");
         const p2 = document.getElementById("p2");
@@ -452,7 +447,6 @@
         const p8 = document.getElementById("p8");
         const p9 = document.getElementById("p9");
         const p10 = document.getElementById("p10");
-        const p11 = document.getElementById("p11");
 
         const mobilePages = [
             p1.querySelector('.front'), p1.querySelector('.back'),
@@ -464,8 +458,7 @@
             p7.querySelector('.front'), p7.querySelector('.back'),
             p8.querySelector('.front'), p8.querySelector('.back'),
             p9.querySelector('.front'), p9.querySelector('.back'),
-            p10.querySelector('.front'), p10.querySelector('.back'),
-            p11.querySelector('.front'), p11.querySelector('.cover-back')
+            p10.querySelector('.front'), p10.querySelector('.cover-back')
         ];
         let currentMobilePage = 0;
 
@@ -495,7 +488,6 @@
                         case 8: p8.classList.add("flipped"); setTimeout(() => { p8.style.zIndex = 8; }, 400); break;
                         case 9: p9.classList.add("flipped"); setTimeout(() => { p9.style.zIndex = 9; }, 400); break;
                         case 10: p10.classList.add("flipped"); setTimeout(() => { p10.style.zIndex = 10; }, 400); break;
-                        case 11: p11.classList.add("flipped"); setTimeout(() => { p11.style.zIndex = 11; }, 400); break;
                     }
                     desktopLocation++;
                 }
@@ -513,17 +505,16 @@
             } else {
                 if(desktopLocation > 1) {
                     switch(desktopLocation) {
-                        case 2: p1.style.zIndex = 11; p1.classList.remove("flipped"); setTimeout(() => { p1.style.zIndex = 11; }, 400); book.classList.remove("open"); break;
-                        case 3: p2.style.zIndex = 11; p2.classList.remove("flipped"); setTimeout(() => { p2.style.zIndex = 10; }, 400); break;
-                        case 4: p3.style.zIndex = 11; p3.classList.remove("flipped"); setTimeout(() => { p3.style.zIndex = 9; }, 400); break;
-                        case 5: p4.style.zIndex = 11; p4.classList.remove("flipped"); setTimeout(() => { p4.style.zIndex = 8; }, 400); break;
-                        case 6: p5.style.zIndex = 11; p5.classList.remove("flipped"); setTimeout(() => { p5.style.zIndex = 7; }, 400); break;
-                        case 7: p6.style.zIndex = 11; p6.classList.remove("flipped"); setTimeout(() => { p6.style.zIndex = 6; }, 400); break;
-                        case 8: p7.style.zIndex = 11; p7.classList.remove("flipped"); setTimeout(() => { p7.style.zIndex = 5; }, 400); break;
-                        case 9: p8.style.zIndex = 11; p8.classList.remove("flipped"); setTimeout(() => { p8.style.zIndex = 4; }, 400); break;
-                        case 10: p9.style.zIndex = 11; p9.classList.remove("flipped"); setTimeout(() => { p9.style.zIndex = 3; }, 400); break;
-                        case 11: p10.style.zIndex = 11; p10.classList.remove("flipped"); setTimeout(() => { p10.style.zIndex = 2; }, 400); break;
-                        case 12: p11.style.zIndex = 11; p11.classList.remove("flipped"); setTimeout(() => { p11.style.zIndex = 1; }, 400); break;
+                        case 2: p1.style.zIndex = 10; p1.classList.remove("flipped"); setTimeout(() => { p1.style.zIndex = 10; }, 400); book.classList.remove("open"); break;
+                        case 3: p2.style.zIndex = 10; p2.classList.remove("flipped"); setTimeout(() => { p2.style.zIndex = 9; }, 400); break;
+                        case 4: p3.style.zIndex = 10; p3.classList.remove("flipped"); setTimeout(() => { p3.style.zIndex = 8; }, 400); break;
+                        case 5: p4.style.zIndex = 10; p4.classList.remove("flipped"); setTimeout(() => { p4.style.zIndex = 7; }, 400); break;
+                        case 6: p5.style.zIndex = 10; p5.classList.remove("flipped"); setTimeout(() => { p5.style.zIndex = 6; }, 400); break;
+                        case 7: p6.style.zIndex = 10; p6.classList.remove("flipped"); setTimeout(() => { p6.style.zIndex = 5; }, 400); break;
+                        case 8: p7.style.zIndex = 10; p7.classList.remove("flipped"); setTimeout(() => { p7.style.zIndex = 4; }, 400); break;
+                        case 9: p8.style.zIndex = 10; p8.classList.remove("flipped"); setTimeout(() => { p8.style.zIndex = 3; }, 400); break;
+                        case 10: p9.style.zIndex = 10; p9.classList.remove("flipped"); setTimeout(() => { p9.style.zIndex = 2; }, 400); break;
+                        case 11: p10.style.zIndex = 10; p10.classList.remove("flipped"); setTimeout(() => { p10.style.zIndex = 1; }, 400); break;
                     }
                     desktopLocation--;
                 }
