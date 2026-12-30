@@ -47,7 +47,7 @@
         }
         
         /* Gabbia tipografica blindata contro l'overflow */
-        .front, .back {
+                .front, .back {
             position: absolute;
             width: 100%;
             height: 100%;
@@ -55,7 +55,7 @@
             backface-visibility: hidden; 
             -webkit-backface-visibility: hidden; 
             background-color: #fdfbf7; 
-            padding: 40px 35px; 
+            padding: 28px 30px; /* Padding ridotto per recuperare spazio verticale */
             overflow: hidden; 
             box-shadow: inset 5px 0 20px rgba(0,0,0,0.08), 8px 10px 25px rgba(0,0,0,0.4); 
             border-radius: 2px 8px 8px 2px;
@@ -103,7 +103,7 @@
             padding: 40px;
         }
 
-        .home-link {
+                .home-link {
             font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
             font-size: 4rem;
             font-weight: 800;
@@ -111,26 +111,25 @@
             text-decoration: none;
             letter-spacing: 2px;
             position: relative;
-            z-index: 100000;
+            z-index: 105; /* Prima era 100000 e bucava gli altri fogli */
             text-shadow: 0 4px 15px rgba(0,0,0,0.9);
             transition: transform 0.3s ease;
             display: inline-block; 
-            transform: translateZ(30px); 
             cursor: pointer;
             margin-top: 50px;
         }
         
         .home-link:hover {
-            transform: scale(1.05) translateZ(30px); 
+            transform: scale(1.05);
         }
         
         h1 { font-size: 2.2rem; margin-bottom: 20px; line-height: 1.1; font-family: 'Helvetica Neue', Arial, sans-serif;}
         
-                p { 
+               p { 
             font-family: 'Lora', Georgia, serif;
-            font-size: 0.92rem; 
-            line-height: 1.5; 
-            margin-bottom: 10px; 
+            font-size: 0.86rem; /* Ridotto da 0.92rem per non tagliare mai le ultime righe */
+            line-height: 1.45; 
+            margin-bottom: 9px; 
             color: #222; 
             text-align: justify; 
             text-justify: inter-word;
@@ -142,11 +141,11 @@
         .quote-block {
             border-left: 3px solid #6c4e31;
             padding-left: 12px;
-            margin: 10px 0;
+            margin: 8px 0;
             font-style: italic;
             color: #444;
-            font-size: 0.87rem;
-            line-height: 1.45;
+            font-size: 0.82rem;
+            line-height: 1.4;
         }
         
         .click-right, .click-left { 
