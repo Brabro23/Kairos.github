@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lettura - Kairos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,500;1,400;1,700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        
+        body {
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background-image: linear-gradient(rgba(0,0,0,0.4), rgba(0,0,0,0.8)), url('5B1D9667-1FB9-41FD-B309-796DBCABF7B3.png');
+            background-size: cover;
+            background-position: center;
+            font-family: 'Playfair Display', serif;
+            overflow: hidden; 
+        }
+        
+        /* =========================================
+           STILI DESKTOP E IPAD (Libro 3D)
+           ========================================= */
+        .book {
+            position: relative;
+            width: 900px; 
+            height: 600px; 
+            perspective: 2000px; 
+            transition: transform 0.6s cubic-bezier(0.645, 0.045, 0.355, 1);
+            transform: translateX(-25%);
+        }
+        
+        .book.open { transform: translateX(0); }
+        
+        .paper {
+            position: absolute;
+            width: 50%; 
+            height: 100%;
+            top: 0; right: 0; 
+            transform-style: preserve-3d;
+            -webkit-transform-style: preserve-3d; 
+            transform-origin: left center; 
+            transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1); 
+        }
+        
+        /* Gabbia tipografica blindata contro l'overflow */
+        .front, .back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0; left: 0;
+            backface-visibility: hidden; 
+            -webkit-backface-visibility: hidden; 
+            background-color: #fdfbf7; 
+            padding: 40px 35px; 
+            overflow: hidden; 
+            box-shadow: inset 5px 0 20px rgba(0,0,0,0.08), 8px 10px 25px rgba(0,0,0,0.4); 
+            border-radius: 2px 8px 8px 2px;
+        }
+
+        .front { pointer-events: auto; }
+        .back { pointer-events: none; }
+        .flipped .front { pointer-events: none; }
+        .flipped .back { pointer-events: auto; }
+        
+        .back { 
+            transform: rotateY(180deg); 
+            -webkit-transform: rotateY(180deg);
+            border-radius: 8px 2px 2px 8px; 
+            box-shadow: inset -5px 0 20px rgba(0,0,0,0.08), -8px 10px 25px rgba(0,0,0,0.4);
+        }
+        
+        .flipped { 
+            transform: rotateY(-180deg); 
+            -webkit-transform: rotateY(-180deg);
+        }
+        
+        .cover-front { 
+            background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.6)), url('8C77115A-5A6C-4213-9BA8-5F8C6F8B90FF.png');
+            background-size: cover;
+            background-position: center;
+            color: white; 
+            display: flex; 
+            flex-direction: column; 
+            justify-content: center; 
+            align-items: center; 
+            text-align: center;
+            border-left: 10px solid #2a1c10; 
+        }
+
+        .cover-back { 
+            background-image: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.6)), url('8C77115A-5A6C-4213-9BA8-5F8C6F8B90FF.png');
+            background-size: cover;
+            background-position: center;
+            border-right: 10px solid #2a1c10; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            flex-direction: column;
+            padding: 40px;
+        }
+
+        .home-link {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            font-size: 4rem;
+            font-weight: 800;
+            color: #ffffff;
+            text-decoration: none;
+            letter-spacing: 2px;
+            position: relative;
+            z-index: 100000;
+            text-shadow: 0 4px 15px rgba(0,0,0,0.9);
+            transition: transform 0.3s ease;
+            display: inline-block; 
+            transform: translateZ(30px); 
+            cursor: pointer;
+            margin-top: 50px;
+        }
+        
+        .home-link:hover {
+            transform: scale(1.05) translateZ(30px); 
+        }
+        
+        h1 { font-size: 2.2rem; margin-bottom: 20px; line-height: 1.1; font-family: 'Helvetica Neue', Arial, sans-serif;}
+        
+        /* Font calcolato matematicamente: riempie le pagine senza sforare o tagliare */
+        p { 
+            font-family: 'Lora', Georgia, serif;
+            font-size: 1.02rem; 
+            line-height: 1.6; 
+            margin-bottom: 14px; 
+            color: #222; 
+            text-align: justify; 
+            text-justify: inter-word;
+            -webkit-hyphens: auto;
+            -ms-hyphens: auto;
+            hyphens: auto;
+        }
+
+        .drop-cap {
+            float: left;
+            font-size: 3.5rem;
+            line-height: 0.8;
+            padding-top: 4px;
+            padding-right: 8px;
+            font-family: 'Playfair Display', serif;
+            color: #1a110b;
+        }
+
+        .quote-block {
+            border-left: 3px solid #6c4e31;
+            padding-left: 15px;
+            margin: 16px 0;
+            font-style: italic;
+            color: #444;
+            font-size: 0.98rem;
+        }
+        
+        .click-right, .click-left { 
+            position: absolute; 
+            top: 0; left: 0;
+            width: 100%; 
+            height: 100%; 
+            cursor: pointer; 
+            z-index: 100; 
+        }
+        
+        /* Livelli Z-Index per gli 11 Fogli = 20 Pagine + Copertine (NIENTE SPAZI VUOTI) */
+        #p1 { z-index: 11; }
+        #p2 { z-index: 10; }
+        #p3 { z-index: 9; }
+        #p4 { z-index: 8; }
+        #p5 { z-index: 7; }
+        #p6 { z-index: 6; }
+        #p7 { z-index: 5; }
+        #p8 { z-index: 4; }
+        #p9 { z-index: 3; }
+        #p10 { z-index: 2; }
+        #p11 { z-index: 1; }
+
+        .mobile-nav { display: none; }
+
+        /* =========================================
+           ADATTAMENTO SMARTPHONE CON SCORRIMENTO ATTIVO
+           ========================================= */
+        @media (max-width: 950px) {
+            .book { transform: translateX(-25%) scale(0.80); }
+            .book.open { transform: translateX(0) scale(0.80); }
+        }
+        
+        @media (max-width: 750px) {
+            .book { 
+                width: 100vw; 
+                height: 100vh; 
+                transform: none !important; 
+                perspective: none;
+            }
+            .paper { 
+                width: 100vw; 
+                height: 100vh; 
+                transform: none !important; 
+                transition: none; 
+            }
+            
+            /* overflow-y abilitato e padding aumentato per garantire che nulla sia nascosto */
+            .front, .back { 
+                width: 100vw; 
+                height: 100dvh; 
+                padding: 35px 25px 150px 25px !important; 
+                border-radius: 0 !important; 
+                border: none !important; 
+                box-shadow: none !important; 
+                transform: none !important; 
+                position: absolute; 
+                top: 0; left: 0; 
+                opacity: 0; 
+                pointer-events: none;
+                transition: opacity 0.5s ease; 
+                overflow-y: auto !important; 
+                overflow-x: hidden;
+            }
+            
+            .front::-webkit-scrollbar, .back::-webkit-scrollbar { width: 4px; }
+            .front::-webkit-scrollbar-thumb, .back::-webkit-scrollbar-thumb { background-color: rgba(0,0,0,0.2); border-radius: 4px; }
+            
+            .mobile-active {
+                opacity: 1 !important;
+                z-index: 100;
+                pointer-events: auto !important; 
+            }
+
+            .mobile-nav {
+                display: block;
+                position: fixed;
+                top: 0;
+                height: 100vh;
+                width: 20vw; 
+                z-index: 9999;
+                -webkit-tap-highlight-color: transparent; 
+            }
+            .mobile-nav.left { left: 0; }
+            .mobile-nav.right { right: 0; }
+            .click-right, .click-left { display: none !important; } 
+
+            h1 { font-size: 2.8rem; }
+            p { font-size: 1rem; line-height: 1.6; }
+            
+            .home-link { 
+                font-size: 3.2rem; 
+                transform: none !important; 
+                padding: 20px; 
+                pointer-events: auto !important;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="mobile-nav left" onclick="goPrev()"></div>
+    <div class="mobile-nav right" onclick="goNext()"></div>
+
+    <div class="book" id="book-container">
+        
+                <!-- FOGLIO 1 -->
+        <div class="paper" id="p1">
+            <div class="front cover-front">
+                <h1>BANCONOTE<br>EUROPEE</h1>
+                <p style="color: #ccc; text-align: center; font-family: 'Playfair Display', serif; margin-bottom: 0;">di Brian Pieroni</p>
+                <div class="click-right" onclick="goNext()"></div>
+            </div>
+            
+            <!-- PAGINA 1 -->
+            <div class="back">
+                <p class="quote-block"><strong>“Un colpo basso questi uccelli” esclamerebbe un altisonante ramponiere dell'identità nazionale. “Un l'era meglio un Leonardo da Vinciolo o che so, l'universale astro crucco Ludovico van Beethoven? Cos'è questo pollame, c'avete levato la Corsica e mo' vi permettete di cancellare le nostre radici?!”</strong></p>
+                <p><span class="drop-cap">D</span>i queste sbaffature ne è oramai macchiata una buona fetta di opinione pubblica. Non importa se il nuovo taglio di banconote abbia vinto democraticamente via sondaggio con quasi 10 milioni di votanti; e neanche che lo abbiano deciso i 2/3 di giovani under 35.</p>
+                <div class="click-left" onclick="goPrev()"></div>
+            </div>
+        </div>
+
+        <!-- FOGLIO 2 -->
+        <div class="paper" id="p2">
+            <!-- PAGINA 2 -->
+            <div class="front">
+                <p>Giunta agli ultimi sgoccioli, l'Europa sembra davvero sotto scacco dell'islamizzazione rossa, profetizzata dalla casta politicante dei colletti bianchi e crocifisso in tasca. E alla stregua di un'apocalisse che vien dall'Oriente, sul pellame di orde d'orsi musulmani, non ci resta che fingerci morti, sia mai che scappiamo ai denti aguzzi della loro ferocia. Eppure, fermo in posizione da baco qualcosa intorpidisce lo strato di pelle più lontano dal freddo: <strong>di quali radici stanno parlando?</strong></p>
+                <p>Chi si fosse perduto nei meandri del nostro patrimonio libresco, di certo ne avrà sentito parlare di volatili che scorrazzano liberi in cielo. E allora infariniamo la spianatoia con della farina di grano duro, di modo che resista a qualsiasi obiezione.</p>
+                <div class="click-right" onclick="goNext()"></div>
+            </div>
+            
+            <!-- PAGINA 3 -->
+            <div class="back">
+                <p>Partiamo da chi si augura Caio Giulio Cesare sul fronte della banconota. Ma il luogo da cui nacque l'<em>Urbe et orbi</em> da chi fu deciso? <strong>Da uno stormo di avvoltoi.</strong></p>
+                <p class="quote-block"><em>Che cosa significa fondare una città all'epoca di Romolo e Remo? Fondamentalmente si parte da un rituale fisso. Viene scrutato il cielo per capire se gli dèi vedano di buon avviso la fondazione di un nuovo agglomerato urbano. Si sale su di un'altura, tanto per sgombrare il più possibile la visuale e avere una visione completa di tutti e quattro i punti cardinali e lì, si aspetta un segno che possa esprimere il parere favorevole del cielo.</em></p>
+                <div class="click-left" onclick="goPrev()"></div>
+            </div>
+        </div>
+
+        <!-- FOGLIO 3 -->
+        <div class="paper" id="p3">
+            <!-- PAGINA 4 -->
+            <div class="front">
+                <p class="quote-block"><em>Romolo si piazza sul Palatino, mentre Remo sceglie l'Aventino [...] quando, improvvisamente, Remo sull'Aventino avvista per primo sei avvoltoi che, in formazione, tagliano il cielo del colle. Il popolo esulta e lo acclama re... ma mentre questo accade Romolo, che non si dà ancora per vinto, avvista ben dodici avvoltoi che volteggiano vistosamente sul cielo del Palatino. La gente spegne subito i festeggiamenti per Remo... Romolo ha avuto un segno più importante dal cielo!</em></p>
+                <p>Roma, l'impero che fece «una città di quello che prima era il mondo» credeva che «<strong>i veri intermediari (<em>internuntiae Iovis</em>) di cui si serviva il dio per comunicare con gli uomini erano gli uccelli</strong>».</p>
+                <div class="click-right" onclick="goNext()"></div>
+            </div>
+            
+            <!-- PAGINA 5 -->
+            <div class="back" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                <img src="auguraculum.jpg" alt="L'auguraculum e l'osservazione del volo degli uccelli" style="max-width: 100%; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                <p style="font-size: 0.8rem; color: #555; font-style: italic; text-align: center; margin-top: 10px;">L'auguraculum: il templum celeste e la gerarchia degli uccelli nell'antica Roma.</p>
+                <div class="click-left" onclick="goPrev()"></div>
+            </div>
+        </div>
+
+        <!-- FOGLIO 4 -->
+        <div class="paper" id="p4">
+            <!-- PAGINA 6 -->
+            <div class="front">
+                <p>Di più. Sempre in epoca classica, tra i destini filati dalle Parche e le vette dei monti divini Parnaso e Olimpo, una città sopra le altre soleva raffigurarsi nelle sue monete con l'immagine di un volatile. <strong>La città era Atene, e il simbolo della sua dea protettrice (Atena) era la civetta.</strong></p>
+                <p>Non per scelta casuale, anzi tutt'altro: lo sguardo della civetta è capace di penetrare le oscurità più buie, vedere dove altri non possono, quando la luce è spenta. Così Atena, denominata niente che meno <strong>γλαυκώπις “glaukôpis”</strong> [<em>glaûx</em> (civetta) + <em>opis</em> (occhio, sguardo) = occhio da civetta].</p>
+                <div class="click-right" onclick="goNext()"></div>
+            </div>
+            
+            <!-- PAGINA 7 -->
+            <div class="back" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                <img src="civetta-atene.jpg" alt="Moneta di Atene raffigurante la civetta" style="max-width: 100%; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                <p style="font-size: 0.8rem; color: #555; font-style: italic; text-align: center; margin-top: 10px;">Tetradracma di Atene con la civetta, simbolo della dea Atena.</p>
+                <div class="click-left" onclick="goPrev()"></div>
+            </div>
+        </div>
+
+        <!-- FOGLIO 5 -->
+        <div class="paper" id="p5">
+            <!-- PAGINA 8 -->
+            <div class="front">
+                <p>Le civiltà classiche onoravano gli uccelli, ci guardavano attraverso per capire il movimento degli astri, il volere degli dèi. Anche lo spirito del Rinascimento, incarnato nel genio vario e instabile di <strong>Leonardo da Vinci</strong> amava osservare il volo degli uccelli. E non per banale passatempo.</p>
+                <p class="quote-block"><em>spesso passando dai luoghi dove si vedevano uccelli, di sua mano cavandogli di gabbia e pagatogli a chi li vendeva il prezzo che n'era chiesto, li lasciava in aria a volo, restituendoli la perduta libertà.</em><br><br>(G. Vasari, <em>Vite</em>, 1568)</p>
+                <div class="click-right" onclick="goNext()"></div>
+            </div>
+            
+            <!-- PAGINA 9 -->
+            <div class="back">
+                <p>E non per vezzo estatico, o per smodato feticismo. Osservandoli nei loro più minuscoli movimenti, ne percepiva un ordine naturale talmente armonico che si augurava un giorno di poterne acquisire l'equazione, garantendo così anche alla specie umana di poter spiccare il volo.</p>
+                <p>Un desiderio sublimato nel disegno e che noi abbiamo conservato nel <em><strong>Codice sul volo degli uccelli</strong></em>, un manoscritto di 18 carte noto come il quaderno più famoso del mondo, luogo in cui l'analisi condotta con il rigore di un cartografo, restituisce al lettore la scienza del volo tramite appunti, disegni sulla fisionomia degli uccelli, sulla resistenza dell'aria, sulle correnti e sui progetti di macchine volanti.</p>
+                <div class="click-left" onclick="goPrev()"></div>
+            </div>
+        </div>
+
+        <!-- FOGLIO 6 -->
+        <div class="paper" id="p6">
+            <!-- PAGINA 10 -->
+            <div class="front">
+                <p>L'ultimo caso esemplare, tratto a campione da un'infinita bibliografia sul tema, è forse il più illuminante per i tempi che corrono. Rilegato nella prosa delle <em>Operette morali</em>, l'<em><strong>Elogio degli uccelli</strong></em> testimonia la grandezza di questa specie:</p>
+                <p class="quote-block"><em>vedono e provano nella vita loro cose infinite e diversissime [...] godono tutto il giorno immensi spettacoli, e dall'alto scoprono, a un tempo solo, tanto spazio di terra e distintamente scorgono tanti paesi coll'occhio, cosa che a fatica potrebbe fare un uomo [...] si capisce che hanno una grande immaginazione, quella ricca, varia, leggera, instabile e fanciullesca la quale è in larghissima parte fonte di pensieri felici e sereni, di errori dolci, di vari diletti e conforti.</em></p>
+                <div class="click-right" onclick="goNext()"></div>
+            </div>
+            
+            <!-- PAGINA 11 -->
+            <div class="back">
+                <p>Leopardi suggellerà questa operetta chiosando alla fine: <em>Similmente io vorrei, per un poco di tempo, essere convertito in uccello, per provare quella contentezza e letizia della loro vita.</em></p>
+                <p>Numi tra i più vari hanno per tempo addietro estratto significati simbolici dagli uccelli e dal loro volo. Una fonte inesauribile di concetti, che alla fine non sono altro che guizzi sintetici che la mente forma per illuminare la realtà. Niente di più emblematico poteva allora tradursi da un concorso di design per la riprogettazione delle banconote europee future: <strong>un concetto</strong>.</p>
+                <div class="click-left" onclick="goPrev()"></div>
+            </div>
+        </div>
+
+        <!-- FOGLIO 7 -->
+        <div class="paper" id="p7">
+            <!-- PAGINA 12 -->
+            <div class="front">
+                <p>Checché se ne dica, l'<strong>Atelier Goppel-Toperngpong</strong> – la coppia autrice del concetto visivo vincitore – detiene il merito di invitarci a un ballo di cui abbiamo dimenticato i passi: <strong>il valzer della complessità</strong>. E ci chiama con la tecnica pittorica dell'acquerello, ovvero con la mescolanza di pigmenti finemente macinati diluiti in acqua, elemento co-protagonista della resa grafica, colto nei suoi vari stati di movimento:</p>
+                <p class="quote-block"><em>L'acqua è il fondamento della vita [...] Ogni banconota riprende uno di questi comportamenti e lo abbina all'istituzione raffigurata sul retro, in modo che una funzione politica astratta diventi qualcosa di tangibile e, ci auguriamo, più facile da comprendere.</em></p>
+                <div class="click-right" onclick="goNext()"></div>
+            </div>
+            
+            <!-- PAGINA 13 -->
+            <div class="back" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+                <img src="moto-browniano.jpg" alt="Dettaglio grafico del moto browniano sulla banconota da 5 euro" style="max-width: 100%; border-radius: 4px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+                <p style="font-size: 0.8rem; color: #555; font-style: italic; text-align: center; margin-top: 10px;">Dettaglio grafico del progetto europeo: acqua e movimento.</p>
+                <div class="click-left" onclick="goPrev()"></div>
+            </div>
+        </div>
+
+        <!-- FOGLIO 8 -->
+        <div class="paper" id="p8">
+            <!-- PAGINA 14 -->
+            <div class="front">
+                <p>Seguendo allora l'intero corso di un fiume nelle serigrafie poste sul retro di ogni banconota, e scendendo dalla sua sorgente in montagna fino a sfociare in mare aperto, possiamo allora intercettare nel modo più naturale possibile il senso di quei palazzi dalle sembianze ieratiche. Così, nella carta da <strong>100 euro</strong>:</p>
+                <p class="quote-block"><em>Un fiume, giunto alla sua destinazione finale, spesso si ramifica in bracci più piccoli, formando un delta. Ogni braccio cerca la propria strada, ma alla fine confluisce verso la stessa meta: l'oceano. Allo stesso modo, il Consiglio europeo e il Consiglio dell'UE sono composti da paesi con prospettive e approcci politici differenti, ma tutti condividono lo stesso obiettivo: un'Europa unita e giusta.</em></p>
+                <div class="click-right" onclick="goNext()"></div>
+            </div>
+            
+            <!-- PAGINA 15 -->
+            <div class="back">
+                <p>Che dire poi della banconota da <strong>5€</strong>. Nella sua superficie comparirà un fenomeno particolare chiamato dalla scienza il <strong>moto browniano</strong>, abbinato al Parlamento Europeo secondo una relazione eloquente:</p>
+                <p class="quote-block"><em>Anche allo stato stazionario, l'acqua possiede un'energia enorme: le molecole si muovono a velocità sorprendenti, urtandosi a vicenda e trasmettendosi impulsi. La scienza chiama questo fenomeno moto browniano, non dissimile da un dibattito parlamentare, in cui gli impulsi vengono scambiati fino a quando non emerge una direzione condivisa.</em></p>
+                <div class="click-left" onclick="goPrev()"></div>
+            </div>
+        </div>
+
+        <!-- FOGLIO 9 -->
+        <div class="paper" id="p9">
+            <!-- PAGINA 16 -->
+            <div class="front">
+                <p>E ancora, le linee fluide e sinuose della carta da <strong>20€</strong> generano la valle fluviale, una conformazione del territorio da cui se è vero che sono scomparse le singole correnti avute nel tempo, è altresì inconfondibile la forma che esse hanno lasciato dietro di sè.</p>
+                <p>Francamente quest'ultima definizione sembra esser tratta di peso dal significato della voce <strong>storia</strong>, di un qualsivoglia glossario. La storia non è anch'essa la fotosintesi dei processi che hanno per lunghi millenni inondato la terra? Processi dei quali al giorno d'oggi è difficile misurarne l'eredità, perchè continuamente sotterrati dai materiali piroclastici eruttati dalla bocca dei sedicenti intellettuali che popolano indebitamente il panorama culturale.</p>
+                <div class="click-right" onclick="goNext()"></div>
+            </div>
+            
+            <!-- PAGINA 17 -->
+            <div class="back">
+                <p>Al saldo della propaganda più spicciola e becera, siamo già finiti a ostracizzare una specie alla quale per lungo tempo abbiamo assimilato la nostra ambizione. E che ci stiamo avventurando in mare senza ancora lo si può notare, in chiusura, persino nella parola più gettonata del momento: <em><strong>remigrazione</strong></em>.</p>
+                <p>Gli uccelli non sanno distinguere i continenti perchè non sanno nulla dei confini. Alla loro vista, la terra è solo un punto su cui finisce la parentesi di un volo. Arrivano, nidificano, ripartono, tornano. <strong>Col loro movimento ogni anno, e senza decreto, traducono il senso più alto di libertà: la migrazione.</strong></p>
+                <div class="click-left" onclick="goPrev()"></div>
+            </div>
+        </div>
+
+        <!-- FOGLIO 10 -->
+        <div class="paper" id="p10">
+            <!-- PAGINA 18 (CHIUSURA SULLA DESTRA) -->
+            <div class="front">
+                <p>L'attualità ne corregge il tiro, appone il prefisso verbale <em><strong>re</strong></em> che in latino indica l'idea di rovesciamento di un'azione.</p>
+                <p><strong>E se la migrazione porta in seno la libertà, il suo polo opposto è l'espressione più lontana dal volo degli uccelli, o come si è visto dalle nostre radici.</strong></p>
+                <div class="click-right" onclick="goNext()"></div>
+            </div>
+            
+            <!-- RETRO COPERTINA -->
+            <div class="back cover-back">
+                <p class="quote-block" style="color: #fdfbf7; border-left-color: #fdfbf7; margin: 0 30px; text-align: left; text-shadow: 1px 1px 4px rgba(0,0,0,0.8);">Similmente io vorrei, per un poco di tempo, essere convertito in uccello, per provare quella contentezza e letizia della loro vita.<br><br>— Giacomo Leopardi</p>
+                <div class="click-left" onclick="goPrev()"></div>
+            </div>
+        </div>
+                <!-- LINK KAIROS CLICCABILE SU MOBILE -->
+                <a href="index.html" onclick="window.location.href='index.html'; return false;" class="home-link">KAIROS</a>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        let desktopLocation = 1;
+        let maxDesktopLocation = 12; // Per 11 fogli strutturali
+        const book = document.getElementById("book-container");
+        const p1 = document.getElementById("p1");
+        const p2 = document.getElementById("p2");
+        const p3 = document.getElementById("p3");
+        const p4 = document.getElementById("p4");
+        const p5 = document.getElementById("p5");
+        const p6 = document.getElementById("p6");
+        const p7 = document.getElementById("p7");
+        const p8 = document.getElementById("p8");
+        const p9 = document.getElementById("p9");
+        const p10 = document.getElementById("p10");
+        const p11 = document.getElementById("p11");
+
+        const mobilePages = [
+            p1.querySelector('.front'), p1.querySelector('.back'),
+            p2.querySelector('.front'), p2.querySelector('.back'),
+            p3.querySelector('.front'), p3.querySelector('.back'),
+            p4.querySelector('.front'), p4.querySelector('.back'),
+            p5.querySelector('.front'), p5.querySelector('.back'),
+            p6.querySelector('.front'), p6.querySelector('.back'),
+            p7.querySelector('.front'), p7.querySelector('.back'),
+            p8.querySelector('.front'), p8.querySelector('.back'),
+            p9.querySelector('.front'), p9.querySelector('.back'),
+            p10.querySelector('.front'), p10.querySelector('.back'),
+            p11.querySelector('.front'), p11.querySelector('.cover-back')
+        ];
+        let currentMobilePage = 0;
+
+        if (window.innerWidth <= 750) {
+            mobilePages[0].classList.add('mobile-active');
+        }
+
+        function goNext() {
+            if (window.innerWidth <= 750) {
+                if (currentMobilePage < mobilePages.length - 1) {
+                    mobilePages[currentMobilePage].classList.remove('mobile-active');
+                    currentMobilePage++;
+                    mobilePages[currentMobilePage].classList.add('mobile-active');
+                    mobilePages[currentMobilePage].scrollTop = 0; 
+                }
+            } else {
+                if(desktopLocation < maxDesktopLocation) {
+                    if (desktopLocation === 1) book.classList.add("open");
+                    switch(desktopLocation) {
+                        case 1: p1.classList.add("flipped"); setTimeout(() => { p1.style.zIndex = 1; }, 400); break;
+                        case 2: p2.classList.add("flipped"); setTimeout(() => { p2.style.zIndex = 2; }, 400); break;
+                        case 3: p3.classList.add("flipped"); setTimeout(() => { p3.style.zIndex = 3; }, 400); break;
+                        case 4: p4.classList.add("flipped"); setTimeout(() => { p4.style.zIndex = 4; }, 400); break;
+                        case 5: p5.classList.add("flipped"); setTimeout(() => { p5.style.zIndex = 5; }, 400); break;
+                        case 6: p6.classList.add("flipped"); setTimeout(() => { p6.style.zIndex = 6; }, 400); break;
+                        case 7: p7.classList.add("flipped"); setTimeout(() => { p7.style.zIndex = 7; }, 400); break;
+                        case 8: p8.classList.add("flipped"); setTimeout(() => { p8.style.zIndex = 8; }, 400); break;
+                        case 9: p9.classList.add("flipped"); setTimeout(() => { p9.style.zIndex = 9; }, 400); break;
+                        case 10: p10.classList.add("flipped"); setTimeout(() => { p10.style.zIndex = 10; }, 400); break;
+                        case 11: p11.classList.add("flipped"); setTimeout(() => { p11.style.zIndex = 11; }, 400); break;
+                    }
+                    desktopLocation++;
+                }
+            }
+        }
+
+        function goPrev() {
+            if (window.innerWidth <= 750) {
+                if (currentMobilePage > 0) {
+                    mobilePages[currentMobilePage].classList.remove('mobile-active');
+                    currentMobilePage--;
+                    mobilePages[currentMobilePage].classList.add('mobile-active');
+                    mobilePages[currentMobilePage].scrollTop = 0;
+                }
+            } else {
+                if(desktopLocation > 1) {
+                    switch(desktopLocation) {
+                        case 2: p1.style.zIndex = 11; p1.classList.remove("flipped"); setTimeout(() => { p1.style.zIndex = 11; }, 400); book.classList.remove("open"); break;
+                        case 3: p2.style.zIndex = 11; p2.classList.remove("flipped"); setTimeout(() => { p2.style.zIndex = 10; }, 400); break;
+                        case 4: p3.style.zIndex = 11; p3.classList.remove("flipped"); setTimeout(() => { p3.style.zIndex = 9; }, 400); break;
+                        case 5: p4.style.zIndex = 11; p4.classList.remove("flipped"); setTimeout(() => { p4.style.zIndex = 8; }, 400); break;
+                        case 6: p5.style.zIndex = 11; p5.classList.remove("flipped"); setTimeout(() => { p5.style.zIndex = 7; }, 400); break;
+                        case 7: p6.style.zIndex = 11; p6.classList.remove("flipped"); setTimeout(() => { p6.style.zIndex = 6; }, 400); break;
+                        case 8: p7.style.zIndex = 11; p7.classList.remove("flipped"); setTimeout(() => { p7.style.zIndex = 5; }, 400); break;
+                        case 9: p8.style.zIndex = 11; p8.classList.remove("flipped"); setTimeout(() => { p8.style.zIndex = 4; }, 400); break;
+                        case 10: p9.style.zIndex = 11; p9.classList.remove("flipped"); setTimeout(() => { p9.style.zIndex = 3; }, 400); break;
+                        case 11: p10.style.zIndex = 11; p10.classList.remove("flipped"); setTimeout(() => { p10.style.zIndex = 2; }, 400); break;
+                        case 12: p11.style.zIndex = 11; p11.classList.remove("flipped"); setTimeout(() => { p11.style.zIndex = 1; }, 400); break;
+                    }
+                    desktopLocation--;
+                }
+            }
+        }
+    </script>
+
+</body>
+</html>
